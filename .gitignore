@@ -36,6 +36,39 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+example
+
 # generated native folders
 /ios
 /android
+
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Firebase configuration files
+google-services.json
+GoogleService-Info.plist
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.p8
+
+# Local IDE files
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/
+
+# Expo generated files
+.expo/
+dist/
+web-build/
+
+# extra
+config/firebaseConfig.js
