@@ -1,5 +1,6 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "../config/firebaseConfig";
+import {Alert} from 'react-native';
 
 async function register (email, password) {
     try {
@@ -30,3 +31,5 @@ async function logout () {
         Alert.alert('Logout failed');
     }
 }
+
+export {register, login, logout};
