@@ -1,11 +1,14 @@
 //console.log("APP.JS IS LOADING");
-import { View, ActivityIndicator} from 'react-native';
+import { View, ActivityIndicator, Pressable} from 'react-native';
 import { auth, firestore } from './config/firebaseConfig';
 import { AuthProvider, useAuth } from './context/AuthProvider';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import LoginScreen from './screens/LoginScreen';
 import RegisterScreen from './screens/RegisterScreen';
+import HomeScreen from './screens/HomeScreen';
+import { Ionicons } from '@expo/vector-icons';
+import { logout } from './services/authService';
 
 const Stack = createNativeStackNavigator();
 
@@ -40,10 +43,20 @@ function AppNavigation() {
         />
         </>
       ) : (
-                <Stack.Screen 
+        <Stack.Screen 
           name="HomePage"
           component={HomeScreen}
-          options={{title: 'Home Page'}}
+          options={{title: 'Home Page',
+            headerRight: () => (
+              <Pressable onPress={logout}> 
+                <Ionicons 
+                  name="log-out-outline"
+                  size={24}
+                  color="black"
+                />
+              </Pressable>
+            )
+          }}
         />
       )}
     </Stack.Navigator>

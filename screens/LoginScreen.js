@@ -3,7 +3,6 @@ import {View, Text, Alert, StyleSheet, TextInput, Pressable} from 'react-native'
 import {login} from '../services/authService';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
-import RegisterScreen from './RegisterScreen';
 
 export default function LoginScreen({navigation}) {
     const [email, setEmail] = useState('');

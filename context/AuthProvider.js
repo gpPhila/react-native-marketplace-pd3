@@ -13,7 +13,7 @@ export function AuthProvider ({children}) {
         const unsubscribe = onAuthStateChanged(auth, (u) => {
             setUser(u);
             setLoading(false);
-            console.log(user ? user.uid : 'not signed in');
+            console.log(u ? u.uid : 'not signed in');
         });
         return unsubscribe;
     }, []);
