@@ -4,9 +4,6 @@ import {logout} from '../services/authService';
 
 
 export default function HomeScreen({navigation}) {
-    const handleLogout = async () => {
-        await logout();
-    }
 
     return (
         <View style={styles.container}>
@@ -21,6 +18,7 @@ export default function HomeScreen({navigation}) {
                 <View style={{flex: 1, alignItems: 'flex-end'}}>
                     <Button
                         title="New ad"
+                        //loading={loading}
                         onPress={() =>
                             navigation.navigate('EditScreen')}       
                     />
