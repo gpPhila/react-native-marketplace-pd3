@@ -1,4 +1,4 @@
-import {View, Text, Alert, StyleSheet, TextInput, Pressable} from 'react-native';
+import {View, Text, Alert, StyleSheet, TextInput, Pressable, Image} from 'react-native';
 import Button from '../components/Button';
 import {useState} from 'react';
 import InputField from '../components/InputField';
@@ -27,6 +27,7 @@ export default function EditScreen({navigation}) {
             allowsMultipleSelection: true,
             selectionLimit: 5,
             quality: 0.8,
+            base64: true,
         });
 
         if (!result.canceled) {
@@ -79,6 +80,8 @@ export default function EditScreen({navigation}) {
             Alert.alert('Saved', 'New ad was created.')
             navigation.goBack();
         } catch (error) {
+            console.error('CREATE AD ERROR:', error);
+            console.error('ERROR STACK:', error.stack);
             Alert.alert('Failed to save', error.message);
         } finally {
             setLoading(false);

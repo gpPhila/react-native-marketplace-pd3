@@ -1,14 +1,10 @@
 import { getDatabase, ref, push, onValue, serverTimestamp, child, get, update, remove, set } from 'firebase/database';
-import {app} from '../config/firebaseConfig';
 import {auth, storage} from '../config/firebaseConfig';
+import {rtdb} from '../config/firebaseConfig';
 
 //grazina nuoroda i vieta kurioje saugomi visi vartotoju skelbimai
 function adsRef() {
-    if (!app.options.databaseURL) {
-        throw new Error('No Firebase Realtime Database in .env.');
-    }
-
-    return ref(getDatabase(app), 'ads');
+    return ref(rtdb, 'ads');
 }
 //upload one picture to Cloudinary
 const uploadPicture = async (image) => {
@@ -16,15 +12,27 @@ const uploadPicture = async (image) => {
     const cloudName = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME;
     const uploadPreset = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
+    if (!image.base64) {
+        throw new Error('Image Base64 data is missing.');
+    }
     const formData = new FormData(); 
 
-    formData.append('file', {
-        uri: image.uri,
-        type: image.mimeType || 'image/jpeg',
-        name: image.fileName || 'image.jpg',
+    const mimeType = image.mimeType || 'image/jpeg';
+    const imageData = `data:${mimeType};base64,${image.base64}`;
+
+    console.log('IMAGE INFO:', {
+    uri: image.uri,
+    mimeType: image.mimeType,
+    fileName: image.fileName,
+    hasBase64: !!image.base64,
+    base64Length: image.base64?.length,
+    base64Start: image.base64?.substring(0, 30),
     });
+
+    formData.append('file', imageData);
     formData.append('upload_preset', uploadPreset);
 
+    //upload to Cloudinary
     const response = await fetch(
         `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
         {
@@ -36,7 +44,8 @@ const uploadPicture = async (image) => {
     const result = await response.json();
 
     if (!response.ok) {
-        throw new Error (result.error?.message || 'Image upload failed.');
+        console.log('CLOUDINARY ERROR:', result);
+        throw new Error (JSON.stringify(result));
     }
 
     return result.secure_url;
@@ -44,11 +53,11 @@ const uploadPicture = async (image) => {
 
 //sukuria nauja irasa prisijungusiam vartotojui
 export const createAd = async (
-    name,
+    {name,
     category,
     price,
     description,
-    pictures,
+    pictures,}
 ) => {
 
     const user = auth.currentUser;
@@ -72,7 +81,7 @@ export const createAd = async (
         throw new Error('Description is required.');
     }
 
-    if (!pictures || pictures.length > 5) {
+    if (!pictures || pictures.length < 1 || pictures.length > 5) {
         throw new Error('At least 1 picture is required, 5 max.');
     }
 
