@@ -106,3 +106,79 @@ export const createAd = async (
         });
         return adRef.key;
 }
+
+async function ownAdRef(id) {
+     if (!auth.currentUser) {
+        throw new Error('Log in first.');
+    }
+
+    //reference too a specific ad
+    const adRef = child(adsRef(), id);
+
+    //retrieve ad from firebase
+    const snapshot = await get(adRef);
+
+    //check whether it exists and belongs to a current user
+
+    if (!snapshot.exists() ||
+        snapshot.val().userId !== auth.currentUser.uid
+    ) {
+        throw new Error('You can only modify your own ads.');
+    }
+
+    return adRef;
+}
+
+export const subscribeToAds = (onAds, onError) => {
+    return onValue(adsRef(), (snapshot) => {
+        const ads = [];
+        snapshot.forEach((child) => {
+            ads.push({ ...child.val(), id: child.key})
+        });
+        onAds(ads.reverse());
+    }, onError);
+}
+
+export const updateAd = async (id, {
+    name,
+    category,
+    price,
+    description,
+    pictures,
+}) => {
+    if (!name.trim() || name.trim().length > 100) {
+        throw new Error('Ad name should be less than 100 symbols.');
+    }
+
+    if (!['Books', 'Clothes', 'Furniture'].includes(category)) {
+        throw new Error('Invalid category.');
+    }
+
+    if (!Number.isFinite(price) || price <= 0 ) {
+        throw new Error('Invalid price.');
+    }
+
+    if (!description.trim()) {
+        throw new Error('Description is required.');
+    }
+
+    if (!pictures || pictures.length < 1 || pictures.length > 5) {
+        throw new Error('At least 1 picture is required, 5 max.');
+    }
+
+    const adRef = await ownAdRef(id);
+
+    await update(adRef, {
+        name: name.trim(),
+        category,
+        price,
+        description: description.trim(),
+        pictures: imageUrls,
+    });
+}
+
+export const deleteAd = async (id) => {
+    const adRef = await ownAdRef(id);
+
+    await remove(adRef);
+}

@@ -1,9 +1,55 @@
-import {View, Text, Alert, StyleSheet, TextInput, Pressable} from 'react-native';
+import {View, Text, Alert, StyleSheet, TextInput, Pressable, ActivityIndicator} from 'react-native';
+import React, {useState, useEffect} from 'react';
 import Button from '../components/Button';
-import {logout} from '../services/authService';
-
+import AdCard from '../components/AdCard';
+import { subscribeToAds } from '../services/adService';
 
 export default function HomeScreen({navigation}) {
+
+    const [ads, setAds] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [retry, setRetry] = useState(0);
+
+    useEffect(() => {
+        const handleError = (err) => {
+            setError(err.message);
+            setLoading(false);
+        };
+
+        try {
+            return subscribeToAds((items) => {
+                setAds(items);
+                setLoading(false);
+            }, handleError);
+        } catch (err) {
+            handleError(err);
+        }
+    }, [retry]);
+
+    if (loading) {
+        return (
+            <View>
+                <ActivityIndicator size="large" color="#007bff"/>
+            </View>
+        )
+    }
+
+    if (error) {
+        return (
+            <View>
+                <Text>Failed to load ads: {error}</Text>
+                <Button
+                title="Try again"
+                onPress={() => {
+                    setLoading(true);
+                    setError('');
+                    setRetry(retry + 1);
+                }}
+                />
+            </View>
+        )
+    }
 
     return (
         <View style={styles.container}>
@@ -34,6 +80,15 @@ export default function HomeScreen({navigation}) {
                 <Pressable style={styles.categoryBox}>
                     <Text>Furniture</Text>
                 </Pressable>
+            </View>
+            <View style={styles.picturesBlock}>
+                {ads.map((ad) => (
+                    <AdCard 
+                        key={ad.id}
+                        ad={ad}
+                        onPress={() => navigation.navigate('', {ad})}
+                    />
+                ))}
             </View>
         </View>
     )
@@ -67,6 +122,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderRadius: 10,
     },
+    picturesBlock: {
+        flexDirection: 'row',
+        gap: 10,
+        padding: 5,
+        justifyContent: 'center',
+        },
     title: {
         fontSize: 20,
         fontWeight: 'bold',
