@@ -9,8 +9,10 @@ export default function AdCard({ad, onPress}) {
                 style={styles.picture}
                 resizeMode="cover"
             />
-            <Text style={styles.textStyles}>{ad.name}</Text>
-            <Text style={styles.textStyles}>{ad.price} €</Text>
+            <View style={styles.propertiesBlock}>
+                <Text style={styles.textStyles}>{ad.name}</Text>
+                <Text style={styles.textStyles}>{ad.price} €</Text>
+            </View>
         </Pressable>
     )
 }
@@ -21,14 +23,17 @@ const styles= StyleSheet.create({
         padding: 7,
         borderRadius: 13,
         width: 170,
-        height: 170,
+        height: 220,
     },
     picture: {
         width: '100%',
-        height: 120,
+        height: 160,
         borderRadius: 8,
     },
     textStyles: {
         color: 'white',
+    },
+    propertiesBlock: {
+        padding: 3,
     }
 });

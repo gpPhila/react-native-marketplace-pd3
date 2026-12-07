@@ -44,8 +44,8 @@ export default function EditScreen({navigation}) {
 
         const numericPrice = Number(price.replace(',', '.'));
 
-        if (!name.trim() || name.trim().length > 100) {
-            Alert.alert('Error', 'Enter item name (up to 100 symbols).');
+        if (!name.trim() || name.trim().length > 35) {
+            Alert.alert('Error', 'Enter item name (up to 35 symbols).');
         return;
         }
     

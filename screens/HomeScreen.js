@@ -1,4 +1,4 @@
-import {View, Text, Alert, StyleSheet, TextInput, Pressable, ActivityIndicator} from 'react-native';
+import {View, Text, Alert, StyleSheet, TextInput, Pressable, ActivityIndicator, FlatList} from 'react-native';
 import React, {useState, useEffect} from 'react';
 import Button from '../components/Button';
 import AdCard from '../components/AdCard';
@@ -82,13 +82,18 @@ export default function HomeScreen({navigation}) {
                 </Pressable>
             </View>
             <View style={styles.picturesBlock}>
-                {ads.map((ad) => (
-                    <AdCard 
-                        key={ad.id}
-                        ad={ad}
-                        onPress={() => navigation.navigate('', {ad})}
-                    />
-                ))}
+                <FlatList
+                    data={ads}
+                    keyExtractor={(item) => item.id}
+                    numColumns={2}
+                    columnWrapperStyle={styles.adRow}
+                    renderItem={({ item }) => (
+                        <AdCard
+                            ad={item}
+                            onPress={() => navigation.navigate('AdDetailsScreen', { ad: item })}
+                        />
+                    )}
+                />
             </View>
         </View>
     )
@@ -124,10 +129,13 @@ const styles = StyleSheet.create({
     },
     picturesBlock: {
         flexDirection: 'row',
-        gap: 10,
         padding: 5,
         justifyContent: 'center',
-        },
+    },
+    adRow: {
+        marginBottom: 10,
+        gap: 10,
+    },   
     title: {
         fontSize: 20,
         fontWeight: 'bold',

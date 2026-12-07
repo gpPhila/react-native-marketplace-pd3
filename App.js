@@ -10,6 +10,7 @@ import HomeScreen from './screens/HomeScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { logout } from './services/authService';
 import EditScreen from './screens/EditScreen';
+import AdDetailsScreen from './screens/AdDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -64,6 +65,11 @@ function AppNavigation() {
           name="EditScreen"
           component={EditScreen}
           options={{title: 'Ad editing page'}}
+        />
+        <Stack.Screen 
+          name="AdDetailsScreen"
+          component={AdDetailsScreen}
+          options={{title: 'Product Details'}}
         />
         </>
       )}
