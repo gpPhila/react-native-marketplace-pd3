@@ -3,10 +3,12 @@ import { View, Text, StyleSheet, Image, ScrollView, Alert} from 'react-native';
 import Button from '../components/Button';
 import { auth } from '../config/firebaseConfig';
 import { deleteAd } from '../services/adService';
+import { useTheme } from '../context/ThemeContext';
 
 export default function AdDetailsScreen({route, navigation}) {
 
     const {ad} = route.params;
+    const { colors } = useTheme();
 
     const isOwner = auth.currentUser?.uid === ad.userId;
 
@@ -33,7 +35,10 @@ export default function AdDetailsScreen({route, navigation}) {
     };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={[
+        styles.container,
+        { backgroundColor: colors.background }
+    ]}>
      <View >
         <ScrollView
                 horizontal
@@ -50,11 +55,11 @@ export default function AdDetailsScreen({route, navigation}) {
                     />
                 ))}
         </ScrollView>
-        <Text>{ad.name}</Text>
-            <Text>{ad.category}</Text>
-            <Text>{ad.price} €</Text>
-            <Text>{ad.description}</Text>
-            <Text>Seller: {ad.sellerEmail}</Text>
+        <Text style={{ color: colors.text }}>{ad.name}</Text>
+        <Text style={{ color: colors.text }}>{ad.category}</Text>
+        <Text style={{ color: colors.text }}>{ad.price} €</Text>
+        <Text style={{ color: colors.text }}>{ad.description}</Text>
+        <Text style={{ color: colors.text }}>Seller: {ad.sellerEmail}</Text>
     </View>
     {isOwner && (
         <View style={styles.ownerButtons}>
@@ -78,7 +83,6 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 10,
         gap: 5,
-        backgroundColor: 'lightblue',
     },
     picture: {
         width: 350,

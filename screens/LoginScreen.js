@@ -3,11 +3,13 @@ import {View, Text, Alert, StyleSheet, TextInput, Pressable} from 'react-native'
 import {login} from '../services/authService';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
+import { useTheme } from '../context/ThemeContext';
 
 export default function LoginScreen({navigation}) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const[loading, setLoading] = useState(false);
+    const { colors } = useTheme();
 
     const handleLogin = async () => {
         if (!email || !password) {
@@ -26,8 +28,8 @@ export default function LoginScreen({navigation}) {
     }
 
        return (
-           <View style={styles.container}>
-                <Text style={styles.title}>
+           <View style={[styles.container, { backgroundColor: colors.background }]}>
+                <Text style={[styles.title, { color: colors.text }]}>
                     Log into your account
                 </Text>
                 <InputField
@@ -46,13 +48,13 @@ export default function LoginScreen({navigation}) {
                 <Button title="Log in" loading={loading} onPress={handleLogin} />
 
                 <Text
-                    style={styles.link}
+                    style={[styles.link, { color: colors.text }]}
                     onPress={() => navigation.navigate('Register')}
                 >
                     Do not have an account? Register here.
                 </Text>
                 <Text
-                    style={styles.link}
+                    style={[styles.link, { color: colors.text }]}
                     onPress={() => navigation.navigate('GuestHome')}
                 >
                     Continue without logging in.
@@ -66,7 +68,6 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         padding: 25,
-        backgroundColor: 'lightblue',
         alignItems: 'center'
     },
     title: {

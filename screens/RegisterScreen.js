@@ -3,12 +3,14 @@ import {View, Text, Alert, StyleSheet, TextInput, Pressable} from 'react-native'
 import {register} from '../services/authService';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
+import { useTheme } from '../context/ThemeContext';
 
 export default function RegisterScreen ({navigation}) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [repeatPassword, setRepeatPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const { colors } = useTheme();
 
     const handleRegister = async () => {
         if (!email || !password || !repeatPassword) {
@@ -31,8 +33,8 @@ export default function RegisterScreen ({navigation}) {
         }
     };
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Register an account</Text>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <Text style={[styles.title, { color: colors.text }]}>Register an account</Text>
             <InputField
                 placeholder="Email"
                 value={email}
@@ -53,7 +55,7 @@ export default function RegisterScreen ({navigation}) {
             />
             <Button title="Register" loading={loading} onPress={handleRegister} />
             <Text
-                style={styles.link}
+                style={[styles.link, { color: colors.text }]}
                 onPress={() => navigation.navigate('Login')}
             >
                 Already have an account? Log in here.
@@ -67,7 +69,6 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'lightblue',
         padding: 25,
     },
     title: {

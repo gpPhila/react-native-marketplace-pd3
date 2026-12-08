@@ -4,12 +4,14 @@ import Button from '../components/Button';
 import AdCard from '../components/AdCard';
 import { subscribeToAds } from '../services/adService';
 import { auth } from '../config/firebaseConfig';
+import { useTheme } from '../context/ThemeContext';
 
 const categories = ['Books', 'Clothes', 'Furniture'];
 
 export default function HomeScreen({navigation, route}) {
 
     const isGuest = route.name === 'GuestHome';
+    const { colors } = useTheme();
 
     const [ads, setAds] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -60,7 +62,7 @@ export default function HomeScreen({navigation, route}) {
 
     if (error) {
         return (
-            <View style={styles.center}>
+            <View style={[styles.center, { backgroundColor: colors.background }]}>
                 <Text>Failed to load ads: {error}</Text>
                 <Button
                 title="Try again"
@@ -75,7 +77,7 @@ export default function HomeScreen({navigation, route}) {
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
 
              {/* All ads / My ads / New ad */}
             <View style={styles.containerAdsFilter}>
@@ -132,7 +134,7 @@ export default function HomeScreen({navigation, route}) {
             </View>
 
             {/* Current selection indicator */}
-            <Text style={styles.selectionText}>
+            <Text style={[styles.selectionText, { color: colors.secondaryText }]}>
                 Showing {selectedCategory || 'all categories'}
                 {!isGuest ? ` · ${selectedFilter.toLowerCase()}` : ''}
             </Text>
@@ -150,7 +152,7 @@ export default function HomeScreen({navigation, route}) {
                         />
                     )}
                     ListEmptyComponent={
-                        <Text style={styles.emptyText}>
+                        <Text style={[styles.emptyText, { color: colors.text }]}>
                             No ads found.
                         </Text>
                     }

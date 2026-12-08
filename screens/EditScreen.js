@@ -4,12 +4,14 @@ import {useState} from 'react';
 import InputField from '../components/InputField';
 import { createAd, updateAd } from '../services/adService';
 import * as ImagePicker from 'expo-image-picker';
+import { useTheme } from '../context/ThemeContext';
 
 const categories = ['Books', 'Clothes', 'Furniture'];
 
 export default function EditScreen({navigation, route}) {
 
     const ad = route.params?.ad;
+    const { colors } = useTheme();
     
     const [name, setName] = useState(ad?.name || '');
     const [category, setCategory] = useState(ad?.category || '');
@@ -120,15 +122,19 @@ export default function EditScreen({navigation, route}) {
     }
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>{ad ? 'Edit ad' : 'Create an ad'}</Text>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <Text style={[styles.title, { color: colors.text }]}>
+                {ad ? 'Edit ad' : 'Create an ad'}
+            </Text>
             <InputField placeholder="Name" value={name} onChangeText={setName} />
             
             <Pressable
                 style={styles.input}
                 onPress={() => setCategoryOpen(!categoryOpen)}
             >
-               <Text>{category || 'Select a category'}</Text> 
+               <Text style={{ color: colors.text }}>
+                    {category || 'Select a category'}
+                </Text> 
             </Pressable>
 
             {categoryOpen && categories.map((item) => (
@@ -140,13 +146,15 @@ export default function EditScreen({navigation, route}) {
                         setCategoryOpen(false);
                     }}
                 >
-                    <Text>{item}</Text>
+                    <Text style={{ color: colors.text }}>{item}</Text>
                 </Pressable>
             ))}
 
             <InputField placeholder="Description" value={description} onChangeText={setDescription} multiline/>
             <TextInput
+                style={{ color: colors.text }}
                 placeholder="Price (€)"
+                placeholderTextColor={colors.secondaryText}
                 value={price}
                 onChangeText={setPrice}
                 keyboardType="decimal-pad"
@@ -179,7 +187,6 @@ const styles = StyleSheet.create({
         flex: 1,
         //justifyContent: 'center',
         padding: 10,
-        backgroundColor: 'lightblue',
         alignItems: 'center'
     },
     title: {
