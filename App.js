@@ -17,9 +17,6 @@ const Stack = createNativeStackNavigator();
 function AppNavigation() {
   const {user, loading} = useAuth();
 
-  //console.log("Loading:", loading);
-  //console.log("User:", user);
-
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -43,6 +40,16 @@ function AppNavigation() {
           component={RegisterScreen}
           options={{title: 'Register a new account'}}
         />
+            <Stack.Screen
+              name="GuestHome"
+              component={HomeScreen}
+              options={{ title: 'Browse marketplace' }}
+            />
+            <Stack.Screen
+              name="AdDetailsScreen"
+              component={AdDetailsScreen}
+              options={{ title: 'Product Details' }}
+            />       
         </>
       ) : (
         <>

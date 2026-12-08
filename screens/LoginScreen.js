@@ -51,6 +51,12 @@ export default function LoginScreen({navigation}) {
                 >
                     Do not have an account? Register here.
                 </Text>
+                <Text
+                    style={styles.link}
+                    onPress={() => navigation.navigate('GuestHome')}
+                >
+                    Continue without logging in.
+                </Text>
            </View>
        )
 }

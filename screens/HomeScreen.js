@@ -3,13 +3,21 @@ import React, {useState, useEffect} from 'react';
 import Button from '../components/Button';
 import AdCard from '../components/AdCard';
 import { subscribeToAds } from '../services/adService';
+import { auth } from '../config/firebaseConfig';
 
-export default function HomeScreen({navigation}) {
+const categories = ['Books', 'Clothes', 'Furniture'];
+
+export default function HomeScreen({navigation, route}) {
+
+    const isGuest = route.name === 'GuestHome';
 
     const [ads, setAds] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [retry, setRetry] = useState(0);
+
+    const [selectedFilter, setSelectedFilter] = useState('All ads');
+    const [selectedCategory, setSelectedCategory] = useState(null);
 
     useEffect(() => {
         const handleError = (err) => {
@@ -27,9 +35,24 @@ export default function HomeScreen({navigation}) {
         }
     }, [retry]);
 
+
+    //apply ownership and category filters
+    let filteredAds = [...ads];
+    if (!isGuest && selectedFilter === 'My ads') {
+        filteredAds = filteredAds.filter(
+            ad => ad.userId === auth.currentUser?.uid
+        );
+    }
+
+    if (selectedCategory) {
+        filteredAds = filteredAds.filter(
+            ad => ad.category === selectedCategory
+        );
+    }
+
     if (loading) {
         return (
-            <View>
+            <View style={styles.center}>
                 <ActivityIndicator size="large" color="#007bff"/>
             </View>
         )
@@ -37,7 +60,7 @@ export default function HomeScreen({navigation}) {
 
     if (error) {
         return (
-            <View>
+            <View style={styles.center}>
                 <Text>Failed to load ads: {error}</Text>
                 <Button
                 title="Try again"
@@ -53,37 +76,70 @@ export default function HomeScreen({navigation}) {
 
     return (
         <View style={styles.container}>
+
+             {/* All ads / My ads / New ad */}
             <View style={styles.containerAdsFilter}>
-                <Pressable>
-                    <Text>All ads</Text>
+                <Pressable
+                    style={[
+                        styles.filterButton,
+                        selectedFilter === 'All ads' && styles.selected
+                    ]}
+                    onPress={() => setSelectedFilter('All ads')}
+                >
+                    <Text style={styles.filterText}>All ads</Text>
                 </Pressable>
-                <Text>/</Text>
-                <Pressable>
-                    <Text>My ads</Text>
-                </Pressable>
-                <View style={{flex: 1, alignItems: 'flex-end'}}>
-                    <Button
-                        title="New ad"
-                        //loading={loading}
-                        onPress={() =>
-                            navigation.navigate('EditScreen')}       
-                    />
-                </View>
+                {!isGuest && (
+                    <>
+                        <Text>/</Text>
+                        <Pressable
+                            style={[
+                                styles.filterButton,
+                                selectedFilter === 'My ads' && styles.selected
+                            ]}
+                            onPress={() => setSelectedFilter('My ads')}
+                        >
+                            <Text style={styles.filterText}>My ads</Text>
+                        </Pressable>
+                    </>
+                )}
+                {!isGuest && (
+                    <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                        <Button
+                            title="New ad"
+                            onPress={() => navigation.navigate('EditScreen')}
+                        />
+                    </View>
+                )}
             </View>
+
             <View style={styles.categoriesBlock}>
-                <Pressable style={styles.categoryBox}>
-                    <Text>Books</Text>
-                </Pressable>
-                <Pressable style={styles.categoryBox}>
-                    <Text>Clothes</Text>
-                </Pressable>
-                <Pressable style={styles.categoryBox}>
-                    <Text>Furniture</Text>
-                </Pressable>
+                {categories.map((category) => (
+                    <Pressable
+                        key={category}
+                        style={[
+                            styles.categoryBox,
+                            selectedCategory === category && styles.selected
+                        ]}
+                        onPress={() => {
+                            setSelectedCategory(
+                                selectedCategory === category ? null : category
+                            );
+                        }}
+                    >
+                        <Text style={styles.filterText}>{category}</Text>
+                    </Pressable>
+                ))}
             </View>
+
+            {/* Current selection indicator */}
+            <Text style={styles.selectionText}>
+                Showing {selectedCategory || 'all categories'}
+                {!isGuest ? ` · ${selectedFilter.toLowerCase()}` : ''}
+            </Text>
+
             <View style={styles.picturesBlock}>
                 <FlatList
-                    data={ads}
+                    data={filteredAds}
                     keyExtractor={(item) => item.id}
                     numColumns={2}
                     columnWrapperStyle={styles.adRow}
@@ -93,6 +149,11 @@ export default function HomeScreen({navigation}) {
                             onPress={() => navigation.navigate('AdDetailsScreen', { ad: item })}
                         />
                     )}
+                    ListEmptyComponent={
+                        <Text style={styles.emptyText}>
+                            No ads found.
+                        </Text>
+                    }
                 />
             </View>
         </View>
@@ -107,11 +168,24 @@ const styles = StyleSheet.create({
         backgroundColor: 'lightblue',
         //alignItems: 'center'
     },
+    center: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
     containerAdsFilter: {
         flexDirection: 'row',
         padding: 5,
         alignItems: 'center',
         gap: 5,
+    },
+    filterButton: {
+        padding: 8,
+        borderRadius: 10,
+        backgroundColor: '#5b8b98',
+    },
+    filterText: {
+        color: 'white',
     },
     categoriesBlock: {
         flexDirection: 'row',
@@ -127,6 +201,15 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderRadius: 10,
     },
+    selected: {
+        backgroundColor: '#17465b',
+        borderWidth: 2,
+        borderColor: 'white',
+    },
+    selectionText: {
+        padding: 5,
+        fontStyle: 'italic',
+    },
     picturesBlock: {
         flexDirection: 'row',
         padding: 5,
@@ -141,5 +224,13 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         textAlign: 'center',
         padding: 10,
-    }
+    },
+    listContent: {
+        paddingBottom: 20,
+    },
+    emptyText: {
+        textAlign: 'center',
+        marginTop: 30,
+        fontSize: 16,
+    },
 });
