@@ -1,9 +1,36 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, ScrollView} from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, Alert} from 'react-native';
+import Button from '../components/Button';
+import { auth } from '../config/firebaseConfig';
+import { deleteAd } from '../services/adService';
 
-export default function AdDetailsScreen({route}) {
+export default function AdDetailsScreen({route, navigation}) {
 
     const {ad} = route.params;
+
+    const isOwner = auth.currentUser?.uid === ad.userId;
+
+    const handleDelete = () => {
+        Alert.alert(
+            'Delete ad',
+            'Are you sure you want to delete this ad?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await deleteAd(ad.id);
+                            navigation.goBack();
+                        } catch (error) {
+                            Alert.alert('Error', error.message);
+                        }
+                    }
+                }
+            ]
+        );
+    };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -29,6 +56,19 @@ export default function AdDetailsScreen({route}) {
             <Text>{ad.description}</Text>
             <Text>Seller: {ad.sellerEmail}</Text>
     </View>
+    {isOwner && (
+        <View style={styles.ownerButtons}>
+            <Button
+                title="Edit"
+                onPress={() =>
+                navigation.navigate('EditScreen', { ad })}       
+            />
+            <Button
+                title="Remove"
+                onPress={handleDelete}       
+            />
+        </View>
+    )}
     </ScrollView>
   )
 }
@@ -46,4 +86,9 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         marginRight: 10,
     },
+    ownerButtons: {
+    flexDirection: 'row',
+    gap: 20,
+    marginTop: 20,
+},
 })

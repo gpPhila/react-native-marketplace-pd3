@@ -146,6 +146,16 @@ export const updateAd = async (id, {
     description,
     pictures,
 }) => {
+
+    const adRef = await ownAdRef(id);
+    const imageUrls = await Promise.all(
+        pictures.map(picture =>
+            typeof picture === 'string'
+                ? picture
+                : uploadPicture(picture)
+        )
+    );
+    
     if (!name.trim() || name.trim().length > 100) {
         throw new Error('Ad name should be less than 100 symbols.');
     }
@@ -165,8 +175,6 @@ export const updateAd = async (id, {
     if (!pictures || pictures.length < 1 || pictures.length > 5) {
         throw new Error('At least 1 picture is required, 5 max.');
     }
-
-    const adRef = await ownAdRef(id);
 
     await update(adRef, {
         name: name.trim(),

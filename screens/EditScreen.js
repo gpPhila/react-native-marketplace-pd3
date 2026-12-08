@@ -2,20 +2,22 @@ import {View, Text, Alert, StyleSheet, TextInput, Pressable, Image} from 'react-
 import Button from '../components/Button';
 import {useState} from 'react';
 import InputField from '../components/InputField';
-import { createAd } from '../services/adService';
+import { createAd, updateAd } from '../services/adService';
 import * as ImagePicker from 'expo-image-picker';
 
 const categories = ['Books', 'Clothes', 'Furniture'];
 
-export default function EditScreen({navigation}) {
+export default function EditScreen({navigation, route}) {
+
+    const ad = route.params?.ad;
     
-    const [name, setName] = useState('');
-    const [category, setCategory] = useState('');
-    const [price, setPrice] = useState('');
-    const [description, setDescription] = useState('');
+    const [name, setName] = useState(ad?.name || '');
+    const [category, setCategory] = useState(ad?.category || '');
+    const [price, setPrice] = useState(ad?.price != null ? String(ad.price) : '');
+    const [description, setDescription] = useState(ad?.description || '');
     const [loading, setLoading] = useState(false);
-    const [picture, setPicture] = useState([]);
-    const [categoryOpen, setCategoryOpen] = useState('false');
+    const [picture, setPicture] = useState(ad?.pictures || []);
+    const [categoryOpen, setCategoryOpen] = useState(false);
 
     // if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
     // throw new Error('Enter a valid price.');
@@ -64,12 +66,40 @@ export default function EditScreen({navigation}) {
             return;
         }
 
-        if (!picture || picture.length >5) {
+        if (!picture || picture.length < 1 || picture.length > 5) {
             Alert.alert('Error', 'Select up to 5 pictures.');
             return;
         }
 
         setLoading(true);
+
+        try {
+            const adData = {
+                name,
+                category,
+                price: numericPrice,
+                description,
+                pictures: picture,
+            };
+
+            if (ad) {
+                await updateAd(ad.id, adData);
+                Alert.alert('Saved', 'Ad was updated.');
+            } else {
+                await createAd(adData);
+                Alert.alert('Saved', 'New ad was created.');
+            }
+
+            navigation.goBack();
+
+        } catch (error) {
+            console.error('SAVE AD ERROR:', error);
+            Alert.alert('Failed to save', error.message);
+        } finally {
+            setLoading(false);
+        }
+
+        /*
         try {
             await createAd({name, category, price: numericPrice, description, pictures: picture});
             setName('');
@@ -86,11 +116,12 @@ export default function EditScreen({navigation}) {
         } finally {
             setLoading(false);
         }
+            */
     }
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Create an ad</Text>
+            <Text style={styles.title}>{ad ? 'Edit ad' : 'Create an ad'}</Text>
             <InputField placeholder="Name" value={name} onChangeText={setName} />
             
             <Pressable
@@ -130,13 +161,15 @@ export default function EditScreen({navigation}) {
                 {picture.map((item, index) => (
                     <Image 
                         key={index}
-                        source={{uri: item.uri}}
+                        source={{
+                            uri: typeof item === 'string' ? item : item.uri
+                        }}
                         style={styles.picture}
                     />
                 ))}
             </View>
 
-            <Button title="Confirm" onPress={handleAdd} loading={loading} />
+            <Button title={ad ? 'Save changes' : 'Create ad'} onPress={handleAdd} loading={loading} />
         </View>
     )
 }
